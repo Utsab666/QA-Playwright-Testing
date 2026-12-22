@@ -1,26 +1,39 @@
-
 const { test, expect } = require('@playwright/test');
 
 test('Delete Contact', async ({ page }) => {
 
-  // Open website
+  // Login
   await page.goto('https://thinking-tester-contact-list.herokuapp.com/');
 
-  // Login
   await page.locator('#email').fill('dhitalutsab992@gmail.com');
   await page.locator('#password').fill('utsab@123');
   await page.locator('#submit').click();
 
-  // Wait for contact list
   await expect(page).toHaveURL(/contactList/);
 
-  // Select contact
+  // Create contact
+  await page.locator('#add-contact').click();
+
+  await page.locator('#firstName').fill('DeleteTest');
+  await page.locator('#lastName').fill('User');
+  await page.locator('#birthdate').fill('2002-05-15');
+  await page.locator('#email').fill('deletetest@example.com');
+  await page.locator('#phone').fill('9800000000');
+  await page.locator('#street1').fill('Kathmandu');
+  await page.locator('#city').fill('Kathmandu');
+  await page.locator('#stateProvince').fill('Bagmati');
+  await page.locator('#postalCode').fill('44600');
+  await page.locator('#country').fill('Nepal');
+
+  await page.locator('#submit').click();
+
+  // Open newly created contact
   await page.locator('table tr')
-    .filter({ hasText: 'UtsabUpdated' })
+    .filter({ hasText: 'DeleteTest' })
     .first()
     .click();
 
-  // Accept confirmation dialog
+  // Accept confirmation
   page.once('dialog', dialog => dialog.accept());
 
   // Delete contact
@@ -31,7 +44,10 @@ test('Delete Contact', async ({ page }) => {
   // Verify deletion
   await expect(page).toHaveURL(/contactList/);
 
-  await expect(page.locator('table'))
-    .not.toContainText('UtsabUpdated');
+  await expect(
+    page.locator('table tr').filter({
+      hasText: 'DeleteTest'
+    })
+  ).toHaveCount(0);
 
 });
